@@ -1,7 +1,9 @@
 // The Notes pane: opens from its bar, and saves what is typed to the notes file.
-import { applySplice, digest, splices } from './text'
+import { applySplice, digest, MAX_NOTES, splices } from './text'
 
 const SAVE_MS = 400
+/** After a failed save, such as a share that dropped out. */
+const RETRY_MS = 5_000
 const MIN = 120
 const OPEN_KEY = 'notes.height'
 
@@ -27,6 +29,11 @@ export function startNotes(): { save(): Promise<boolean>; refresh(): Promise<voi
   async function push(): Promise<boolean> {
     try {
       while (saved !== null && area.value !== saved) {
+        // Checked before anything is sent, so the file never ends up with half of it.
+        if (area.value.length > MAX_NOTES) {
+          say(`Not saved: over ${MAX_NOTES.toLocaleString('en-GB')} characters`, true)
+          return false
+        }
         say('Saving…')
         for (const splice of splices(saved, area.value)) {
           await orca.plugin.request('writeNotes', { base: digest(saved), splice })
@@ -38,7 +45,11 @@ export function startNotes(): { save(): Promise<boolean>; refresh(): Promise<voi
     } catch (reason) {
       say('Not saved', true)
       if ((reason as { code?: string }).code === 'conflict') conflict.hidden = false
-      else state.title = reason instanceof Error ? reason.message : 'Not saved'
+      else {
+        state.title = reason instanceof Error ? reason.message : 'Not saved'
+        clearTimeout(timer)
+        timer = setTimeout(() => void save(), RETRY_MS)
+      }
       return false
     }
   }
@@ -59,7 +70,13 @@ export function startNotes(): { save(): Promise<boolean>; refresh(): Promise<voi
       if (saving || saved !== before || (saved !== null && area.value !== saved)) return
       saved = text
       area.readOnly = false
-      if (area.value !== text) area.value = text
+      if (area.value !== text) {
+        // The caret and the scroll stay where they were.
+        const { selectionStart, selectionEnd, scrollTop } = area
+        area.value = text
+        area.setSelectionRange(selectionStart, selectionEnd)
+        area.scrollTop = scrollTop
+      }
       if (state.classList.contains('is-bad')) say('')
     } catch (reason) {
       say(reason instanceof Error ? reason.message : 'The notes could not be read.', true)
@@ -85,6 +102,12 @@ export function startNotes(): { save(): Promise<boolean>; refresh(): Promise<voi
     clearTimeout(timer)
     timer = setTimeout(() => void save(), SAVE_MS)
   })
+  // Saved already, but the habit is hard to shake.
+  area.addEventListener('keydown', (event) => {
+    if (event.key.toLowerCase() !== 's' || !(event.ctrlKey || event.metaKey)) return
+    event.preventDefault()
+    void save()
+  })
   area.addEventListener('blur', () => void save())
   window.addEventListener('pagehide', () => void save())
 
@@ -106,6 +129,11 @@ export function startNotes(): { save(): Promise<boolean>; refresh(): Promise<voi
   } catch {
     // A height that cannot be read just starts closed.
   }
+
+  // A smaller window keeps room for the list; the chosen height comes back with the space.
+  window.addEventListener('resize', () => {
+    if (height) pane.style.height = `${Math.max(MIN, Math.min(height, window.innerHeight - 160))}px`
+  })
 
   let drag: { y: number; from: number; moved: boolean } | null = null
   bar.addEventListener('pointerdown', (event) => {

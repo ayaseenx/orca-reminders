@@ -3,8 +3,8 @@
   "manifestVersion": 2,
   "id": "reminders",
   "name": "Reminders",
-  "version": "0.2.0",
-  "description": "A simple personal task list and notes, each kept in one Markdown file.",
+  "version": "0.3.0",
+  "description": "A simple personal task list with due times and reminders, and a page of notes, each kept in one Markdown file.",
   "author": {
     "name": "ayaseenx"
   },
@@ -44,12 +44,47 @@
         "type": "string",
         "default": "",
         "placeholder": "~/Reminders/notes.md"
+      },
+      {
+        "key": "notify",
+        "title": "Notify me when a task is due",
+        "description": "Shows a desktop notification, also while the panel is closed.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "statusBar",
+        "title": "Show the count in the status bar",
+        "description": "How many tasks are current, or how many are due.",
+        "type": "boolean",
+        "default": true
+      }
+    ],
+    "commands": [
+      {
+        "id": "toggle",
+        "title": "Reminders: Show or hide the right sidebar",
+        "action": "sidebar.right.toggle"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "count",
+        "icon": "bell",
+        "tooltip": "Reminders",
+        "command": "toggle"
       }
     ]
   },
   "capabilities": [
     {
       "kind": "settings:own"
+    },
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "notifications:show"
     }
   ]
 }

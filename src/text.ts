@@ -3,6 +3,8 @@
 export type Splice = { at: number; remove: number; insert: string }
 
 const CHUNK = 10_000
+/** Keeps the notes within one answer to the panel. */
+export const MAX_NOTES = 300_000
 const isHigh = (code: number): boolean => code >= 0xd800 && code <= 0xdbff
 const isLow = (code: number): boolean => code >= 0xdc00 && code <= 0xdfff
 

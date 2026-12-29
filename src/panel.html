@@ -9,7 +9,8 @@
     <header>
       <label id="composer">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg>
-        <input id="add" autocomplete="off" placeholder="Add a task" aria-label="Add a task" title="End with !high, !med or !low to set a priority" />
+        <input id="add" autocomplete="off" placeholder="Add a task" aria-label="Add a task" title="!high, !med or !low sets a priority; @friday, @16:00 or @2h a due time" />
+        <kbd>!high&nbsp; @friday&nbsp; @16:00</kbd>
       </label>
       <button id="gear" class="icon" type="button" title="Settings" aria-label="Settings" aria-expanded="false" aria-controls="settings">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></svg>
@@ -22,6 +23,8 @@
       <label for="notes-file">Notes file</label>
       <input id="notes-file" autocomplete="off" spellcheck="false" />
       <p>The full path to any .md file, new or existing. Leave empty for the default. Switching never moves or deletes what is in the old file.</p>
+      <label class="switch"><input id="notify" type="checkbox" />Notify me when a task is due</label>
+      <label class="switch"><input id="status-bar" type="checkbox" />Show the count in the status bar</label>
       <div class="actions">
         <button class="text" id="cancel" type="button">Cancel</button>
         <button class="primary" type="submit">Save</button>
