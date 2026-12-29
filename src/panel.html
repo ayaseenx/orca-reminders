@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="./panel.css" />
+  </head>
+  <body>
+    <header>
+      <label id="composer">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg>
+        <input id="add" autocomplete="off" placeholder="Add a task" aria-label="Add a task" title="End with !high, !med or !low to set a priority" />
+      </label>
+      <button id="gear" class="icon" type="button" title="Settings" aria-label="Settings" aria-expanded="false" aria-controls="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></svg>
+      </button>
+    </header>
+    <p id="error" role="alert" hidden></p>
+    <form id="settings" hidden>
+      <label for="tasks-file">Task file</label>
+      <input id="tasks-file" autocomplete="off" spellcheck="false" />
+      <label for="notes-file">Notes file</label>
+      <input id="notes-file" autocomplete="off" spellcheck="false" />
+      <p>The full path to any .md file, new or existing. Leave empty for the default. Switching never moves or deletes what is in the old file.</p>
+      <div class="actions">
+        <button class="text" id="cancel" type="button">Cancel</button>
+        <button class="primary" type="submit">Save</button>
+      </div>
+    </form>
+    <main id="list">
+      <div id="tabs" role="tablist" aria-label="Show">
+        <button type="button" role="tab" data-status="current">Current<span></span></button>
+        <button type="button" role="tab" data-status="hold">On Hold<span></span></button>
+        <button type="button" role="tab" data-status="done">Done<span></span></button>
+        <button id="clear" class="text" type="button" hidden>Clear</button>
+      </div>
+      <ul id="tasks"></ul>
+      <p id="empty" hidden></p>
+      <div id="undo" role="status" hidden><span id="undo-label"></span><button id="undo-button" class="text" type="button">Undo</button></div>
+    </main>
+    <section id="notes" aria-label="Notes">
+      <button id="notes-bar" type="button" aria-expanded="false" aria-controls="notes-text" title="Click to open, or drag to resize">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4" /></svg>Notes<span id="notes-state" role="status"></span>
+      </button>
+      <div id="notes-conflict" role="alert" hidden><span>The notes file was changed somewhere else.</span><button id="keep-mine" class="text" type="button">Keep mine</button><button id="load-file" class="text" type="button">Load file</button></div>
+      <textarea id="notes-text" aria-label="Notes" placeholder="Write anything…" hidden></textarea>
+    </section>
+    <script type="module" src="./panel.ts"></script>
+  </body>
+</html>

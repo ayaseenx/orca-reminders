@@ -1,0 +1,51 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "id": "reminders",
+  "name": "Reminders",
+  "version": "0.1.0",
+  "description": "A simple personal task list and notes, each kept in one Markdown file.",
+  "engines": {
+    "orca": ">=1.4.291"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "reminders",
+        "title": "REMINDERS",
+        "icon": {
+          "path": "M4 5h2v2H4z M9 5h11v2H9z M4 11h2v2H4z M9 11h11v2H9z M4 17h2v2H4z M9 17h11v2H9z",
+          "mode": "fill"
+        },
+        "entry": "src/panel.html",
+        "whenHidden": "keep"
+      }
+    ],
+    "settings": [
+      {
+        "key": "file",
+        "title": "Task file",
+        "description": "The Markdown file that holds your tasks. Leave empty for Reminders/reminders.md in your home folder.",
+        "type": "string",
+        "default": "",
+        "placeholder": "~/Reminders/reminders.md"
+      },
+      {
+        "key": "notes",
+        "title": "Notes file",
+        "description": "The Markdown file that holds your notes. Leave empty for Reminders/notes.md in your home folder.",
+        "type": "string",
+        "default": "",
+        "placeholder": "~/Reminders/notes.md"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "settings:own"
+    }
+  ]
+}
