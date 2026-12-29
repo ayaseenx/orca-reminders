@@ -3,8 +3,12 @@
   "manifestVersion": 2,
   "id": "reminders",
   "name": "Reminders",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A simple personal task list and notes, each kept in one Markdown file.",
+  "author": {
+    "name": "ayaseenx"
+  },
+  "license": "MIT",
   "engines": {
     "orca": ">=1.4.291"
   },

@@ -1,38 +1,41 @@
 // The Markdown side: reads tasks out of the file and changes single lines, leaving the rest as written.
 export const PRIORITIES = ['high', 'med', 'low'] as const
 export type Priority = (typeof PRIORITIES)[number]
-export const STATUSES = ['current', 'hold', 'done'] as const
+export const STATUSES = ['current', 'hold', 'done', 'deleted'] as const
 export type Status = (typeof STATUSES)[number]
-/** What the text of a task says: its title, `!high`, `!med` or `!low`, and `!hold`. */
-export type Parsed = { text: string; priority: Priority | null; hold: boolean }
+/** What the text of a task says: its title, `!high`, `!med` or `!low`, `!hold` and `!deleted`. */
+export type Parsed = { text: string; priority: Priority | null; hold: boolean; deleted: boolean }
 /** `line` and `raw` say where the task is. */
 export type Item = { line: number; raw: string; text: string; priority: Priority | null; status: Status }
 
 const TASK = /^(\s*(?:[-*+]|\d+[.)])\s+\[)([ xX])(\]\s+)(.*?)(\r?)$/
-const MARKS = /(^|\s)!(high|med|low|hold)(?=\s|$)/gi
+const MARKS = /(^|\s)!(high|med|low|hold|deleted)(?=\s|$)/gi
 export const MAX_LENGTH = 500
 
 /** Splits typed text into its title and marks; the last priority typed wins. */
 export function parseText(text: string): Parsed {
   let priority: Priority | null = null
   let hold = false
+  let deleted = false
   const title = text.replace(MARKS, (_all, before: string, name: string) => {
     const mark = name.toLowerCase()
     if (mark === 'hold') hold = true
+    else if (mark === 'deleted') deleted = true
     else priority = PRIORITIES.find((p) => p === mark) ?? priority
     return before
   })
-  return { text: title.replace(/\s+/g, ' ').trim(), priority, hold }
+  return { text: title.replace(/\s+/g, ' ').trim(), priority, hold, deleted }
 }
 
-export const formatText = ({ text, priority, hold }: Parsed): string => `${text}${priority ? ` !${priority}` : ''}${hold ? ' !hold' : ''}`
+export const formatText = ({ text, priority, hold, deleted }: Parsed): string =>
+  `${text}${priority ? ` !${priority}` : ''}${hold ? ' !hold' : ''}${deleted ? ' !deleted' : ''}`
 
 export function parseList(file: string): Item[] {
   return file.split('\n').flatMap((raw, line) => {
     const match = TASK.exec(raw)
     if (!match) return []
-    const { text, priority, hold } = parseText(match[4])
-    return [{ line, raw, text, priority, status: match[2] !== ' ' ? 'done' : hold ? 'hold' : 'current' }]
+    const { text, priority, hold, deleted } = parseText(match[4])
+    return [{ line, raw, text, priority, status: deleted ? 'deleted' : match[2] !== ' ' ? 'done' : hold ? 'hold' : 'current' }]
   })
 }
 
@@ -81,8 +84,8 @@ function changeLine(file: string, at: { line: number; raw: string }, change: (ma
 
 type At = { line: number; raw: string }
 /** Done is the tick, On hold is `!hold`; a done task drops `!hold`, so unticking makes it current. */
-export const setStatus = (file: string, at: At, status: Status): string =>
-  changeLine(file, at, ([, open, , close, text, cr]) => `${open}${status === 'done' ? 'x' : ' '}${close}${formatText({ ...parseText(text), hold: status === 'hold' })}${cr}`)
+export const setStatus = (file: string, at: At, status: Exclude<Status, 'deleted'>): string =>
+  changeLine(file, at, ([, open, , close, text, cr]) => `${open}${status === 'done' ? 'x' : ' '}${close}${formatText({ ...parseText(text), hold: status === 'hold', deleted: false })}${cr}`)
 
 export const editTask = (file: string, at: At, input: string): string => {
   const text = clean(input)
@@ -92,9 +95,22 @@ export const editTask = (file: string, at: At, input: string): string => {
 export const setPriority = (file: string, at: At, priority: Priority | null): string =>
   changeLine(file, at, ([, open, mark, close, text, cr]) => `${open}${mark}${close}${formatText({ ...parseText(text), priority })}${cr}`)
 
-export const removeTask = (file: string, at: At): string => changeLine(file, at, () => null)
+/** `!deleted` goes on top of the tick and `!hold`, so a restored task is what it was before. */
+const markDeleted = (file: string, at: At, deleted: boolean): string =>
+  changeLine(file, at, ([, open, mark, close, text, cr]) => `${open}${mark}${close}${formatText({ ...parseText(text), deleted })}${cr}`)
+export const removeTask = (file: string, at: At): string => markDeleted(file, at, true)
+export const restoreTask = (file: string, at: At): string => markDeleted(file, at, false)
+/** Takes the line out of the file. */
+export const eraseTask = (file: string, at: At): string => changeLine(file, at, () => null)
 
-export function clearDone(file: string): string {
-  const done = new Set(parseList(file).filter((i) => i.status === 'done').map((i) => i.line))
-  return file.split('\n').filter((_, line) => !done.has(line)).join('\n')
+/** Moves every done task to Deleted. */
+export const clearDone = (file: string): string =>
+  parseList(file)
+    .filter((i) => i.status === 'done')
+    .reduce(removeTask, file)
+
+/** Takes every deleted task out of the file. */
+export function emptyDeleted(file: string): string {
+  const gone = new Set(parseList(file).filter((i) => i.status === 'deleted').map((i) => i.line))
+  return file.split('\n').filter((_, line) => !gone.has(line)).join('\n')
 }

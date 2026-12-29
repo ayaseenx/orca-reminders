@@ -32,10 +32,11 @@
         <button type="button" role="tab" data-status="current">Current<span></span></button>
         <button type="button" role="tab" data-status="hold">On Hold<span></span></button>
         <button type="button" role="tab" data-status="done">Done<span></span></button>
-        <button id="clear" class="text" type="button" hidden>Clear</button>
+        <button type="button" role="tab" data-status="deleted">Deleted<span></span></button>
       </div>
       <ul id="tasks"></ul>
       <p id="empty" hidden></p>
+      <div id="clear-row" hidden><button id="clear" class="text" type="button"></button></div>
       <div id="undo" role="status" hidden><span id="undo-label"></span><button id="undo-button" class="text" type="button">Undo</button></div>
     </main>
     <section id="notes" aria-label="Notes">

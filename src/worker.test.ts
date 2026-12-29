@@ -36,7 +36,7 @@ test('requests at once all land', async () => {
 test('delete and clear can be undone, unless the file changed since', async () => {
   await start()
   const { items, path } = await worker!.request('add', { text: 'Milk' })
-  assert.equal((await worker!.request('remove', items[0])).undo, 'Task deleted')
+  assert.equal((await worker!.request('remove', items[0])).undo, 'Moved to Deleted')
   assert.deepEqual((await worker!.request('undo')).items, items)
   await worker!.request('remove', items[0])
   await writeFile(path, '- [ ] By hand\n')

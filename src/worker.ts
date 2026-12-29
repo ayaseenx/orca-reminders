@@ -4,7 +4,7 @@ import { watch, type FSWatcher } from 'node:fs'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, dirname, isAbsolute, join } from 'node:path'
-import { addTask, clearDone, editTask, parseList, removeTask, setPriority, setStatus } from './list'
+import { addTask, clearDone, editTask, emptyDeleted, eraseTask, parseList, removeTask, restoreTask, setPriority, setStatus } from './list'
 import { applySplice, digest } from './text'
 import type { View } from './protocol'
 
@@ -113,8 +113,11 @@ export default function activate(orca: OrcaWorkerApi): void {
   orca.panels.handle('status', ({ status, ...at }) => run((file) => setStatus(file, at, status)))
   orca.panels.handle('edit', ({ text, ...at }) => run((file) => editTask(file, at, text)))
   orca.panels.handle('priority', ({ priority, ...at }) => run((file) => setPriority(file, at, priority)))
-  orca.panels.handle('remove', (at) => run((file) => removeTask(file, at), 'Task deleted'))
-  orca.panels.handle('clearDone', () => run(clearDone, 'Done tasks cleared'))
+  orca.panels.handle('remove', (at) => run((file) => removeTask(file, at), 'Moved to Deleted'))
+  orca.panels.handle('restore', (at) => run((file) => restoreTask(file, at)))
+  orca.panels.handle('erase', (at) => run((file) => eraseTask(file, at), 'Deleted for good'))
+  orca.panels.handle('clearDone', () => run(clearDone, 'Done tasks moved to Deleted'))
+  orca.panels.handle('emptyDeleted', () => run(emptyDeleted, 'Deleted for good'))
   orca.panels.handle('undo', () =>
     run((file, path) => {
       if (undo?.path !== path || undo.after !== file) throw new Error('The file has changed since, so that can no longer be undone.')

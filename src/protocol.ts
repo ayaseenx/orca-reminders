@@ -13,11 +13,15 @@ declare module 'orca' {
   interface PluginRequests {
     list: { input: undefined; output: View }
     add: { input: { text: string }; output: View }
-    status: { input: At & { status: Status }; output: View }
+    status: { input: At & { status: Exclude<Status, 'deleted'> }; output: View }
     edit: { input: At & { text: string }; output: View }
     priority: { input: At & { priority: Priority | null }; output: View }
+    /** To Deleted and back; `erase` and `emptyDeleted` take tasks out of the file. */
     remove: { input: At; output: View }
+    restore: { input: At; output: View }
+    erase: { input: At; output: View }
     clearDone: { input: undefined; output: View }
+    emptyDeleted: { input: undefined; output: View }
     undo: { input: undefined; output: View }
     notes: { input: undefined; output: { text: string } }
     /** `base`: the digest of the notes the change was made to; anything else in the file is a conflict. */
